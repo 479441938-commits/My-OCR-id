@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0f766e">
+<title>陶瓷工艺实验数据台</title>
+<style>
+:root{
+  --bg:#f4f7f7; --card:#ffffff; --primary:#0f766e; --primary-d:#0b5c55; --primary-soft:#e6f2f0;
+  --text:#16302e; --muted:#6f8583; --line:#e2ebe9; --danger:#d43f2d; --danger-soft:#fdeeec;
+  --warn:#b7791f; --warn-soft:#fdf6e7; --ok:#1a7f4b; --radius:14px;
+  --shadow:0 1px 2px rgba(16,60,55,.05), 0 6px 18px rgba(16,60,55,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text); font-size:15px; line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 14px 30px}
+h1,h2,h3{margin:0;font-weight:700}
+button{font-family:inherit;font-size:15px;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--text)}
+svg{display:block}
+.hide{display:none !important}
+
+/* ---------- header ---------- */
+header{background:linear-gradient(135deg,#0f766e,#12897f);color:#fff;padding:16px 0 18px;
+  padding-top:calc(16px + env(safe-area-inset-top))}
+.hd{max-width:1240px;margin:0 auto;padding:0 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.hd h1{font-size:18px;letter-spacing:.5px}
+.hd .sub{font-size:12px;opacity:.82;margin-top:2px}
+.hd-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.hbtn{background:rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:9px 13px;font-size:14px;
+  display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.hbtn:hover{background:rgba(255,255,255,.28)}
+
+/* ---------- cards ---------- */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+.card-t{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin-bottom:12px}
+.card-t .tag{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted)}
+
+/* ---------- today ---------- */
+#today.card{border-left:4px solid var(--primary)}
+.today-empty{color:var(--muted);font-size:14px;padding:6px 0}
+.tditem{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:#fafcfc;border:1px solid var(--line);margin-bottom:8px;flex-wrap:wrap}
+.tditem.warnrow{background:var(--danger-soft);border-color:#f6cdc7}
+.tditem .txt{flex:1;min-width:180px;font-size:14px}
+.tditem .txt b{font-weight:700}
+.tditem .go{background:var(--primary);color:#fff;border-radius:9px;padding:8px 14px;font-size:14px;min-height:40px}
+.tditem.warnrow .go{background:var(--danger)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+.stat{background:#fafcfc;border:1px solid var(--line);border-radius:11px;padding:10px}
+.stat .n{font-size:21px;font-weight:800;letter-spacing:.5px}
+.stat .l{font-size:12px;color:var(--muted);margin-top:1px}
+.stat.warn .n{color:var(--danger)}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:14px;box-shadow:var(--shadow)}
+.tabs button{flex:1;padding:11px 6px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px}
+.tabs button.on{background:var(--primary-soft);color:var(--primary-d)}
+
+/* ---------- form ---------- */
+.seg{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-size:14px;color:var(--muted);min-height:42px}
+.seg button.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-d);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.f label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.f input,.f select,.f textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:44px;outline:none}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,118,110,.1)}
+.f textarea{min-height:70px;resize:vertical;line-height:1.5}
+.f.span2{grid-column:span 2}
+.f.span4{grid-column:span 4}
+.unit{font-weight:400;color:#9db1af}
+.req{color:var(--danger)}
+.finline{color:var(--primary);font-weight:600;font-size:11px;margin-left:4px}
+.seg-gear{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:11px;padding:9px 14px;font-weight:600;min-height:44px}
+.seg-gear.on{color:var(--primary);border-color:var(--primary)}
+.ocrbar{display:flex;align-items:center;gap:10px;margin:10px 0 4px;flex-wrap:wrap}
+input.pend,textarea.pend{border-color:var(--danger)!important;background:#fff5f5!important}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{background:var(--primary);color:#fff;border-radius:11px;padding:11px 20px;font-weight:600;min-height:46px;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{background:var(--primary-d)}
+.btn.ghost{background:#fff;color:var(--primary-d);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--primary-soft)}
+.btn.gray{background:#eef2f2;color:var(--muted)}
+.btn.danger{background:var(--danger)}
+.btn.sm{padding:8px 13px;font-size:13.5px;min-height:40px;border-radius:9px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+.ocrraw{margin:10px 0 2px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;padding:6px 10px}
+.ocrraw summary{cursor:pointer;font-size:13px;color:var(--primary);font-weight:600;user-select:none}
+.ocrraw pre{white-space:pre-wrap;word-break:break-all;font-size:12.5px;line-height:1.7;color:#334;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0 2px;max-height:240px;overflow:auto}
+.ocrdetail{margin-top:10px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:12.5px;line-height:2}
+.ocrdetail b{display:block;margin-bottom:4px;color:var(--muted);font-weight:600}
+.ocrdetail .dt{display:inline-block;margin:0 8px 2px 0;color:#0f766e}
+.ocrdetail .dt.miss{color:var(--danger)}
+.recs{margin:8px 0 4px;display:flex;flex-direction:column;gap:8px}
+.recitem{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.recitem .rct{font-size:12.5px;color:var(--ink);margin-bottom:4px}
+.recitem .rct b{color:var(--primary-d)}
+.recitem .rcd{line-height:2}
+.recact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.primary:hover{filter:brightness(.96)}
+.notice{background:var(--warn-soft);border:1px solid #f0e0b8;color:#7a5a12;border-radius:11px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.6}
+.notice.edit{background:var(--danger-soft);border-color:#f6cdc7;color:#9c2f20}
+
+/* ---------- photo ---------- */
+.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.ph{position:relative;width:96px;height:96px;border-radius:11px;overflow:hidden;border:1px solid var(--line);background:#f0f4f4}
+.ph img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.ph .del{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1}
+.phadd{width:96px;height:96px;border-radius:11px;border:1.5px dashed #b9cecb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;background:#fafcfc}
+
+/* ---------- filter ---------- */
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;align-items:center}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 13px;font-size:13px;color:var(--muted);min-height:38px}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.sumbar{display:flex;gap:16px;flex-wrap:wrap;background:#fafcfc;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:12px 0 0;font-size:13px}
+.sumbar div span{color:var(--muted)}
+.sumbar div b{font-weight:700;margin-left:3px}
+
+/* ---------- table ---------- */
+.tblbox{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;margin-top:12px;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;white-space:nowrap;background:#fff}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left}
+thead th{position:sticky;top:0;background:#f3f8f7;z-index:3;font-size:12px;color:#496562;font-weight:700;border-bottom:1px solid #d7e5e3}
+tbody tr:hover td{background:#f8fcfb}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.idc{font-weight:700;color:var(--primary-d);font-size:12.5px}
+.pend{color:var(--danger);background:var(--danger-soft);border-radius:5px;padding:1px 6px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.mut{color:#c2d0ce}
+.rowbtn{color:var(--primary);font-weight:600;font-size:12.5px;padding:4px 8px;border-radius:7px;background:var(--primary-soft)}
+.rowbtn.ok{color:#3a7d44;background:#e7f5ea}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:600;background:#eef4f3;color:#456a67}
+.badge.b1{background:#e8f1fd;color:#2d5f9e}
+.badge.b2{background:#fdeeee;color:#9c4040}
+.badge.b3{background:#f0edfb;color:#5b4a9e}
+.empty{text-align:center;color:var(--muted);padding:36px 12px;font-size:14px}
+
+/* ---------- record cards (mobile) ---------- */
+.rcards{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:12px}
+.rc{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.rc .h{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.rc .h .id{font-weight:800;color:var(--primary-d);font-size:13px}
+.rc .h .dt{font-size:12px;color:var(--muted);margin-left:auto}
+.rc .pn{font-size:16px;font-weight:700;margin-bottom:6px}
+.rc .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12.5px}
+.rc .kv div span{color:var(--muted);display:block;font-size:11px}
+.rc .kv div b{font-weight:700}
+.rc .foot{display:flex;gap:8px;margin-top:10px}
+
+/* ---------- drawer / modal ---------- */
+.mask{position:fixed;inset:0;background:rgba(13,40,38,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.dlg h3{font-size:16px;margin-bottom:10px}
+.dlg .msg{font-size:14px;color:#3d5b58;line-height:1.7;margin-bottom:14px}
+.dlg .msg:empty{margin-bottom:0}
+.dlgact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.detail dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13.5px;margin:0}
+.detail dt{color:var(--muted)}
+.detail dd{margin:0;font-weight:600;word-break:break-all}
+.logs{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:12.5px;color:var(--muted)}
+.logs div{padding:3px 0}
+.imgview{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:80;display:flex;align-items:center;justify-content:center;padding:12px}
+.imgview img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#16302e;color:#fff;
+  padding:11px 18px;border-radius:11px;font-size:14px;z-index:99;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#toast.on{opacity:1;bottom:calc(110px + env(safe-area-inset-bottom))}
+
+/* ---------- ask bar ---------- */
+.askbar{margin-top:14px;background:var(--primary-soft);border:1px solid #cfe5e2;border-radius:12px;padding:12px}
+.askbar .q{font-size:13.5px;font-weight:600;color:var(--primary-d);margin-bottom:9px}
+.askbar .b{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- bottom nav (mobile) ---------- */
+#bnav{display:none}
+
+@media(max-width:1000px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .f.span4{grid-column:span 2}
+  .filters{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){
+  .wrap{padding:12px 11px 24px}
+  .grid{grid-template-columns:1fr}
+  .f.span2,.f.span4{grid-column:span 1}
+  .filters{grid-template-columns:1fr 1fr}
+  .rcards{grid-template-columns:1fr}
+  .hd h1{font-size:16px}
+  .hd-actions{width:100%;margin-left:0}
+  .hbtn{flex:1;justify-content:center}
+  .tabs{display:none}
+  .tblbox{max-height:64vh}
+  .btn{flex:1;justify-content:center}
+  .dlg{max-height:90vh}
+  #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--line);
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(16,60,55,.07)}
+  #bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;font-size:11px;color:var(--muted);min-height:54px;border-radius:10px}
+  #bnav button.on{color:var(--primary-d);background:var(--primary-soft);font-weight:700}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="logo">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 3h10M8 3v4.5c0 1.5-3 3.5-3 7.5a6.5 6.5 0 0 0 13 0c0-4-3-6-3-7.5V3"/><path d="M5.4 14h13.2"/>
+      </svg>
+    </div>
+    <div>
+      <h1>陶瓷工艺实验数据台</h1>
+      <div class="sub">手写记录归档 · 参数标准化对比 · 全程可追溯</div>
+    </div>
+    <div class="hd-actions">
+      <button class="hbtn" onclick="exportJSON()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        导出 JSON 备份
+      </button>
+      <button class="hbtn" onclick="document.getElementById('impFile').click()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 8l5-5 5 5"/><path d="M12 3v12"/></svg>
+        导入恢复
+      </button>
+      <input type="file" id="impFile" accept="application/json,.json" class="hide" onchange="importJSON(this)">
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ===== 今天要处理 ===== -->
+  <div class="card" id="today">
+    <div class="card-t">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      今天要处理 <span class="tag" id="todayDate"></span>
+    </div>
+    <div id="todayList"></div>
+    <div class="stats" id="statsBox"></div>
+  </div>
+
+  <!-- ===== tabs ===== -->
+  <div class="tabs">
+    <button data-tab="entry" class="on" onclick="go('entry')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>数据录入</button>
+    <button data-tab="table" onclick="go('table')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>历史总表</button>
+    <button data-tab="backup" onclick="go('backup')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 12h8"/></svg>导出备份</button>
+  </div>
+
+  <!-- ===== 录入 ===== -->
+  <section id="pane-entry">
+    <div class="card">
+      <div class="card-t">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span id="formTitle">新增实验记录</span>
+        <span class="tag" id="formMode"></span>
+      </div>
+
+      <div class="seg">
+        <button id="segA" class="on" onclick="setMode('manual')">手动输入参数</button>
+        <button id="segB" onclick="setMode('photo')">上传手写记录表照片</button>
+        <button id="segC" onclick="openAIImport()">AI 识别结果导入</button>
+        <button class="seg-gear" onclick="openOCRSettings()" title="OCR 自动识别设置">OCR 设置</button>
+      </div>
+
+      <div id="editNotice" class="notice edit hide"></div>
+      <div id="photoNotice" class="notice hide">
+        照片模式：上传后请对照原图逐项填写；<b>你主动留空的字段视为「该数据本就无此项」，不会提醒</b>。只有点「🔍 识别」回填时未能识别出的字段，才会标【待人工核对】，核对无误后点「标记已核对」即可消除提醒。照片会随记录永久存档，随时可回看。
+      </div>
+
+      <!-- 照片区 -->
+      <div id="photoZone" class="hide" style="margin-bottom:14px">
+        <div class="photos" id="photoList"></div>
+        <input type="file" id="phFile" accept="image/*" capture="environment" multiple class="hide" onchange="addPhotos(this)">
+        <div class="ocrbar">
+          <button id="ocrBtn" class="btn sm" onclick="recognizePhoto()">🔍 识别这张照片并回填</button>
+          <span id="ocrStat" class="hint"></span>
+        </div>
+        <details id="ocrRawWrap" class="ocrraw hide"><summary>查看识别原文（核对 / 排查用）</summary><pre id="ocrRaw"></pre></details>
+        <div id="ocrDetailWrap" class="ocrdetail hide"></div>
+        <div class="hint">最多 3 张，上传自动压缩到 800px 宽存储。已配置 OCR 密钥后，点上方按钮可自动识别填写；<b>识别结果需你核对，无法确认的字段标红【待人工核对】</b>，不会编造。核对无误后点「标记已核对」即消除提醒。若识别后大量红框，展开上方「识别原文」即可看到百度实际认出的字，据此手动补录或改用「AI 识别结果导入」。</div>
+      </div>
+
+      <div class="grid">
+        <div class="f"><label>产品编号 <span class="req">*</span></label><input id="f_productNo" placeholder="如 TC-2601"></div>
+        <div class="f"><label>录入日期</label><input id="f_createdAt" type="date"></div>
+        <div class="f"><label>烧成方案（工艺类型）</label>
+          <select id="f_process"><option>一次烧</option><option>二次烧</option><option>还原烧</option></select></div>
+        <div class="f"><label>原料类型 <span class="finline">可自填</span></label><input id="f_material" list="matList" placeholder="如 瓷泥 / 粉料 / 自定义" autocomplete="off"><datalist id="matList"></datalist></div>
+
+        <div class="f"><label>一次烧成温度 <span class="unit">℃</span></label><input id="f_temp1" type="number" step="1" inputmode="decimal" placeholder=""></div>
+        <div class="f"><label>二次烧成温度 <span class="unit">℃</span></label><input id="f_temp2" type="number" step="1" inputmode="decimal"></div>
+        <div class="f"><label>白度 <span class="unit">%</span></label><input id="f_white" type="number" step="0.01" inputmode="decimal"></div>
+        <div class="f"><label>吸水 <span class="unit">%</span></label><input id="f_absorb" type="number" step="0.01" inputmode="decimal"></div>
+
+        <div class="f"><label>收缩 <span class="unit">%</span></label><input id="f_shrink" type="number" step="0.01" inputmode="decimal"></div>
+        <div class="f"><label>站立 <span class="unit">mm</span></label><input id="f_stand" type="number" step="0.01" inputmode="decimal"></div>
+        <div class="f"><label>比重</label><input id="f_density" type="number" step="0.001" inputmode="decimal"></div>
+        <div class="f"><label>烧矢 <span class="unit">%</span></label><input id="f_loi" type="number" step="0.01" inputmode="decimal"></div>
+
+        <div class="f"><label>膨胀系数 <span class="unit">×10⁻⁶/℃</span></label><input id="f_expand" type="number" step="0.01" inputmode="decimal"></div>
+        <div class="f"><label>流速 <span class="unit">s</span></label><input id="f_flow" type="number" step="0.1" inputmode="decimal"></div>
+        <div class="f"><label>细度 <span class="unit">%（万孔筛余）</span></label><input id="f_fine" type="number" step="0.01" inputmode="decimal"></div>
+        <div class="f"><label>坯强 <span class="unit">MPa</span></label><input id="f_strength" type="number" step="0.01" inputmode="decimal"></div>
+
+        <div class="f span4"><label>备注</label><textarea id="f_note" placeholder="配方调整、异常现象、窑位等"></textarea></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="saveRecord()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+          <span id="saveBtnTxt">保存并存档</span>
+        </button>
+        <button class="btn ghost" onclick="resetForm(true)">清空表单</button>
+        <button class="btn gray hide" id="cancelEdit" onclick="cancelEdit()">取消修改</button>
+      </div>
+      <div class="hint">记录保存即写入本机浏览器（localStorage），关闭页面不丢失。系统自动生成唯一记录 ID 与录入日期，历史记录不会被覆盖。</div>
+    </div>
+  </section>
+
+  <!-- ===== 总表 ===== -->
+  <section id="pane-table" class="hide">
+    <div class="card">
+      <div class="card-t">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+        筛选检索 <span class="tag" id="filterCount"></span>
+      </div>
+      <div class="filters">
+        <div class="f"><label>产品编号（支持模糊）</label><input id="q_pn" placeholder="如 TC-26" oninput="renderTable()"></div>
+        <div class="f"><label>日期从</label><input id="q_d1" type="date" onchange="renderTable()"></div>
+        <div class="f"><label>日期到</label><input id="q_d2" type="date" onchange="renderTable()"></div>
+        <div class="f"><label>工艺类型（烧成方案）</label>
+          <select id="q_process" onchange="renderTable()"><option value="">全部</option><option>一次烧</option><option>二次烧</option><option>还原烧</option></select></div>
+        <div class="f"><label>温度字段</label>
+          <select id="q_tf" onchange="renderTable()"><option value="temp1">一次烧成温度</option><option value="temp2">二次烧成温度</option></select></div>
+        <div class="f"><label>温度 ≥ <span class="unit">℃</span></label><input id="q_t1" type="number" inputmode="decimal" oninput="renderTable()"></div>
+        <div class="f"><label>温度 ≤ <span class="unit">℃</span></label><input id="q_t2" type="number" inputmode="decimal" oninput="renderTable()"></div>
+        <div class="f"><label>原料类型</label><select id="q_material" onchange="renderTable()"></select></div>
+      </div>
+      <div class="chips">
+        <button class="chip" onclick="quick('today')">今天录入</button>
+        <button class="chip" onclick="quick('7')">近 7 天</button>
+        <button class="chip" onclick="quick('30')">近 30 天</button>
+        <button class="chip" id="chipPend" onclick="quick('pend')">仅看待核对</button>
+        <button class="chip" onclick="quick('clear')">重置筛选</button>
+        <span style="margin-left:auto"></span>
+        <button class="chip" id="viewBtn" onclick="toggleView()">切换卡片视图</button>
+      </div>
+      <div class="sumbar" id="sumbar"></div>
+
+      <div id="tableWrap"></div>
+      <div id="cardWrap" class="hide"></div>
+
+      <div class="askbar">
+        <div class="q">接下来要做什么？</div>
+        <div class="b">
+          <button class="btn sm" onclick="go('entry');resetForm(false)">新增一条数据</button>
+          <button class="btn sm ghost" onclick="document.getElementById('q_pn').focus()">筛选历史记录</button>
+          <button class="btn sm ghost" onclick="exportCSV(false)">导出全部记录</button>
+          <button class="btn sm ghost" onclick="copyTSV()">复制当前表格（可直接粘贴 Excel）</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 备份 ===== -->
+  <section id="pane-backup" class="hide">
+    <div class="card">
+      <div class="card-t">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        导出数据
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button class="btn" onclick="exportCSV(false)">导出 Excel（CSV 全部记录）</button>
+        <button class="btn ghost" onclick="exportCSV(true)">导出当前筛选结果</button>
+        <button class="btn ghost" onclick="exportXLS()">导出 .xls（带表格格式）</button>
+        <button class="btn ghost" onclick="copyTSV()">复制表格文本</button>
+      </div>
+      <div class="hint">CSV 带 UTF-8 BOM，Excel / WPS 双击直接打开中文不乱码。.xls 保留表头样式，适合打印归档。照片凭证不含在表格中，完整备份请用下方 JSON。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-t">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+        完整备份 / 恢复（含照片凭证）
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button class="btn" onclick="exportJSON()">导出 JSON 完整备份</button>
+        <button class="btn ghost" onclick="document.getElementById('impFile2').click()">导入 JSON 恢复（不限条数）</button>
+        <input type="file" id="impFile2" accept="application/json,.json" class="hide" onchange="importJSON(this)">
+        <button class="btn ghost" onclick="openAIImport()">AI 识别结果导入</button>
+      </div>
+      <div class="hint">导入采用「追加合并」策略：记录 ID 已存在的默认跳过，<b>绝不覆盖你已有的历史数据</b>；如需覆盖同 ID 记录，导入时会单独询问。建议每周导出一次 JSON，存到网盘或微信文件传输助手。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-t">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#d43f2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        数据维护
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button class="btn ghost" onclick="clearSeed()">清空示例数据</button>
+        <button class="btn danger" onclick="clearAll()">清空全部数据</button>
+      </div>
+      <div class="hint" id="storageInfo"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- 底部导航（移动端） -->
+<nav id="bnav">
+  <button data-tab="entry" class="on" onclick="go('entry')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>录入</button>
+  <button data-tab="table" onclick="go('table')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>总表</button>
+  <button data-tab="backup" onclick="go('backup')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 12h8"/></svg>备份</button>
+</nav>
+
+<div id="toast"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* =========================================================
+   陶瓷工艺实验数据台 · 单文件版
+   数据全部保存在本机浏览器 localStorage
+   ========================================================= */
+var KEY   = 'wb_ceramic_records_v1';
+var KEYM  = 'wb_ceramic_materials_v1';
+var KEYS  = 'wb_ceramic_seeded_v1';
+
+var FIELDS = [
+  {k:'id',        t:'记录ID'},
+  {k:'createdAt', t:'录入日期'},
+  {k:'productNo', t:'产品编号'},
+  {k:'temp1',     t:'一次烧成温度', n:1, u:'℃'},
+  {k:'temp2',     t:'二次烧成温度', n:1, u:'℃'},
+  {k:'white',     t:'白度',   n:1, u:'%'},
+  {k:'absorb',    t:'吸水',   n:1, u:'%'},
+  {k:'shrink',    t:'收缩',   n:1, u:'%'},
+  {k:'stand',     t:'站立',   n:1, u:'mm'},
+  {k:'density',   t:'比重',   n:1},
+  {k:'loi',       t:'烧矢',   n:1, u:'%'},
+  {k:'expand',    t:'膨胀系数', n:1},
+  {k:'flow',      t:'流速',   n:1, u:'s'},
+  {k:'fine',      t:'细度',   n:1, u:'%'},
+  {k:'strength',  t:'坯强',   n:1, u:'MPa'},
+  {k:'note',      t:'备注'}
+];
+var EXTRA = [{k:'process',t:'烧成方案'},{k:'material',t:'原料类型'}];
+var NUMKEYS = FIELDS.filter(function(f){return f.n;}).map(function(f){return f.k;});
+
+var DB = [];
+var MATERIALS = ['瓷泥','粉料'];
+var editingId = null;
+var mode = 'manual';
+var photos = [];
+var view = (window.innerWidth <= 640) ? 'card' : 'table';
+var onlyPend = false;
+
+/* ---------- utils ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function todayStr(d){d=d||new Date();var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd;}
+function toast(msg,ms){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on');},ms||2200);}
+function num(v){if(v===''||v==null)return null;var x=parseFloat(v);return isNaN(x)?null:x;}
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(DB)); localStorage.setItem(KEYM, JSON.stringify(MATERIALS)); return true; }
+  catch(e){ modal({title:'保存失败：本机存储空间已满',msg:'浏览器单站点存储上限约 5MB。建议先「导出 JSON 完整备份」，然后删除部分含照片的旧记录再继续录入。<br><br>本次修改<b>尚未保存</b>。',ok:'我知道了',onlyOk:true}); return false; }
+}
+function load(){
+  try{ DB = JSON.parse(localStorage.getItem(KEY)||'[]')||[]; }catch(e){ DB=[]; }
+  try{ var m=JSON.parse(localStorage.getItem(KEYM)||'null'); if(m&&m.length) MATERIALS=m; }catch(e){}
+}
+function nextId(dateStr){
+  var d = (dateStr||todayStr()).replace(/-/g,'');
+  var n = 0;
+  DB.forEach(function(r){ if(r.id && r.id.indexOf('CR-'+d)===0){ var s=parseInt(r.id.split('-')[2],10); if(s>n) n=s; } });
+  n++; return 'CR-'+d+'-'+(n<100?(n<10?'00':'0'):'')+n;
+}
+
+/* ---------- modal ---------- */
+function modal(o){
+  var root=$('modalRoot');
+  var html='<div class="mask" onclick="if(event.target===this)closeModal()"><div class="dlg">'+
+    '<h3>'+esc(o.title||'')+'</h3><div class="msg">'+(o.msg||'')+'</div>'+(o.body||'')+
+    '<div class="dlgact">'+
+      (o.onlyOk?'':'<button class="btn ghost" onclick="closeModal()">'+esc(o.cancel||'取消')+'</button>')+
+      '<button class="btn'+(o.danger?' danger':'')+'" id="mdOk">'+esc(o.ok||'确定')+'</button>'+
+    '</div></div></div>';
+  root.innerHTML=html;
+  $('mdOk').onclick=function(){ if(o.onOk){ if(o.onOk()===false) return; } closeModal(); };
+  if(o.after) o.after();
+}
+function closeModal(){ $('modalRoot').innerHTML=''; }
+function viewImg(src){ var d=document.createElement('div'); d.className='imgview'; d.innerHTML='<img src="'+src+'">'; d.onclick=function(){document.body.removeChild(d);}; document.body.appendChild(d); }
+
+/* ---------- 示例数据 ---------- */
+function seed(){
+  if(localStorage.getItem(KEYS)) return;
+  var d=new Date(), day=86400000;
+  function ds(off){ return todayStr(new Date(d.getTime()-off*day)); }
+  var s=[
+    {createdAt:ds(9), productNo:'TC-2601', process:'一次烧', material:'瓷泥', temp1:1220,temp2:null,white:72.4,absorb:0.28,shrink:12.6,stand:1.2,density:1.78,loi:6.1,expand:6.85,flow:38,fine:0.62,strength:2.35, note:'基础配方对照组', seed:1},
+    {createdAt:ds(6), productNo:'TC-2601', process:'二次烧', material:'瓷泥', temp1:1200,temp2:1080,white:74.1,absorb:0.19,shrink:13.1,stand:0.9,density:1.79,loi:6.0,expand:6.92,flow:36,fine:0.58,strength:2.51, note:'釉烧后白度提升', seed:1},
+    {createdAt:ds(4), productNo:'TC-2602', process:'还原烧', material:'粉料', temp1:1280,temp2:null,white:69.8,absorb:0.42,shrink:11.8,stand:2.4,density:1.72,loi:6.8,expand:7.15,flow:42,fine:0.75,strength:2.08, note:'还原气氛偏重，站立变形略大', seed:1},
+    {createdAt:ds(2), productNo:'TC-2603', process:'一次烧', material:'粉料', temp1:1240,temp2:null,white:null,absorb:null,shrink:12.2,stand:1.5,density:1.75,loi:null,expand:6.9,flow:null,fine:0.66,strength:2.28,
+     note:'手写表照片模糊，白度/吸水/烧矢/流速未识别', pending:['white','absorb','loi','flow'], seed:1},
+    {createdAt:ds(0), productNo:'TC-2604', process:'二次烧', material:'瓷泥', temp1:1215,temp2:1075,white:75.3,absorb:0.15,shrink:13.4,stand:0.8,density:1.80,loi:5.9,expand:6.88,flow:35,fine:0.55,strength:2.62, note:'目前最优组合', seed:1}
+  ];
+  s.forEach(function(r){
+    r.id = nextId(r.createdAt);
+    r.ts = Date.now();
+    r.photos = [];
+    r.logs = [{t:r.createdAt,a:'创建记录（示例数据）'}];
+    if(!r.pending) r.pending=[];
+    DB.push(r);
+  });
+  localStorage.setItem(KEYS,'1');
+  save();
+}
+
+/* ---------- 导航 ---------- */
+function go(tab){
+  ['entry','table','backup'].forEach(function(t){ $('pane-'+t).classList.toggle('hide', t!==tab); });
+  var bs=document.querySelectorAll('[data-tab]');
+  for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-tab')===tab);
+  if(tab==='table') renderTable();
+  if(tab==='backup') renderStorage();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- 录入表单 ---------- */
+function setMode(m){
+  mode=m;
+  $('segA').classList.toggle('on', m==='manual');
+  $('segB').classList.toggle('on', m==='photo');
+  $('photoZone').classList.toggle('hide', m!=='photo');
+  $('photoNotice').classList.toggle('hide', m!=='photo');
+}
+function fillMaterialSelects(){
+  var list=$('matList'), q=$('q_material');
+  list.innerHTML = MATERIALS.map(function(m){return '<option value="'+esc(m)+'">';}).join('');
+  var qc=q.value;
+  q.innerHTML = '<option value="">全部</option>'+MATERIALS.map(function(m){return '<option>'+esc(m)+'</option>';}).join('');
+  if(qc) q.value=qc;
+}
+/* 原料类型改为自由输入：datalist 提供常用建议，输入者也可直接键入任意自定义内容 */
+function resetForm(clearPhoto){
+  editingId=null;
+  $('formTitle').textContent='新增实验记录';
+  $('formMode').textContent='';
+  $('editNotice').classList.add('hide');
+  $('cancelEdit').classList.add('hide');
+  $('saveBtnTxt').textContent='保存并存档';
+  FIELDS.forEach(function(f){ var el=$('f_'+f.k); if(el) el.value=''; });
+  $('f_createdAt').value=todayStr();
+  $('f_process').value='一次烧';
+  fillMaterialSelects(); $('f_material').value='';
+  $('f_note').value='';
+  NUMKEYS.forEach(function(k){ var el=$('f_'+k); if(el) el.classList.remove('pend'); });
+  if($('ocrStat')) $('ocrStat').textContent='';
+  if($('ocrDetailWrap')){ $('ocrDetailWrap').innerHTML=''; $('ocrDetailWrap').classList.add('hide'); }
+  if($('ocrRaw')){ $('ocrRaw').textContent=''; $('ocrRawWrap').classList.add('hide'); }
+  if(clearPhoto!==false){ photos=[]; renderPhotos(); }
+  lastOcrFilled=false;
+  go('entry');
+}
+function cancelEdit(){ resetForm(true); toast('已取消修改，历史记录未变动'); }
+
+function collect(){
+  var o={
+    productNo:($('f_productNo').value||'').trim(),
+    createdAt:$('f_createdAt').value||todayStr(),
+    process:$('f_process').value,
+    material:($('f_material').value||'').trim(),
+    temp1:num($('f_temp1').value), temp2:num($('f_temp2').value),
+    white:num($('f_white').value), absorb:num($('f_absorb').value),
+    shrink:num($('f_shrink').value), stand:num($('f_stand').value),
+    density:num($('f_density').value), loi:num($('f_loi').value),
+    expand:num($('f_expand').value), flow:num($('f_flow').value),
+    fine:num($('f_fine').value), strength:num($('f_strength').value),
+    note:($('f_note').value||'').trim()
+  };
+  if(o.material && MATERIALS.indexOf(o.material)<0) MATERIALS.push(o.material);
+  return o;
+}
+function saveRecord(){
+  var o=collect();
+  if(!o.productNo){ toast('请先填写产品编号'); $('f_productNo').focus(); return; }
+
+  // 待人工核对：仅当由「识别」按钮回填、且仍有未识别字段时才标注；
+  // 用户对照原图手动填写（即便上传了照片作凭证）留空的字段，视为「该数据本就无此项」，不提醒。
+  var pend=[];
+  if(lastOcrFilled){
+    NUMKEYS.forEach(function(k){ if(o[k]===null) pend.push(k); });
+  }
+
+  if(editingId){
+    var idx=-1; for(var i=0;i<DB.length;i++) if(DB[i].id===editingId) idx=i;
+    if(idx<0){ toast('未找到该记录'); return; }
+    var old=DB[idx];
+    var diff=[];
+    FIELDS.concat(EXTRA).forEach(function(f){
+      if(f.k==='id'||f.k==='createdAt') return;
+      var a=old[f.k], b=o[f.k];
+      if((a==null?'':a)!==(b==null?'':b)) diff.push(f.t+'：'+(a==null||a===''?'空':a)+' → '+(b==null||b===''?'空':b));
+    });
+    if(!diff.length){ toast('内容没有变化'); return; }
+    modal({
+      title:'确认修改已存档记录？', danger:true,
+      msg:'记录 <b>'+esc(editingId)+'</b> 将被更新，变更内容会写入修改日志、可随时追溯：<br><br>'+diff.map(function(d){return '· '+esc(d);}).join('<br>'),
+      ok:'确认修改', cancel:'再想想',
+      onOk:function(){
+        var keep=old.pending||[];
+        // 已补录的字段自动移出待核对
+        var newPend=keep.filter(function(k){ return o[k]===null; });
+        if(lastOcrFilled) pend.forEach(function(k){ if(newPend.indexOf(k)<0) newPend.push(k); });
+        var merged=Object.assign({},old,o,{pending:newPend,photos:photos.slice()});
+        merged.logs=(old.logs||[]).concat([{t:todayStr(),a:'修改：'+diff.join('；')}]);
+        DB[idx]=merged;
+        if(save()){ toast('已更新记录 '+editingId); resetForm(true); renderAll(); go('table'); }
+      }
+    });
+    return;
+  }
+
+  o.id=nextId(o.createdAt);
+  o.ts=Date.now();
+  o.pending=pend;
+  o.photos=photos.slice();
+  o.logs=[{t:todayStr(),a:'创建记录'+(photos.length?'（含 '+photos.length+' 张手写表照片）':'')}];
+  DB.push(o);
+  if(save()){
+    toast('已存档 '+o.id+(pend.length?'，'+pend.length+' 项待人工核对':''));
+    resetForm(true); renderAll(); go('table');
+  }
+}
+function editRecord(id){
+  var r=null; DB.forEach(function(x){ if(x.id===id) r=x; });
+  if(!r) return;
+  closeModal();
+  editingId=id;
+  $('formTitle').textContent='修改已存档记录';
+  $('formMode').textContent=id;
+  $('editNotice').classList.remove('hide');
+  $('editNotice').innerHTML='正在修改历史记录 <b>'+esc(id)+'</b>（'+esc(r.createdAt)+' 存档）。保存时会二次确认，并自动写入修改日志，原始录入时间与记录 ID 不变。';
+  $('cancelEdit').classList.remove('hide');
+  $('saveBtnTxt').textContent='保存修改';
+  $('f_productNo').value=r.productNo||'';
+  $('f_createdAt').value=r.createdAt||todayStr();
+  $('f_process').value=r.process||'一次烧';
+  fillMaterialSelects();
+  if(r.material && MATERIALS.indexOf(r.material)<0){ MATERIALS.push(r.material); fillMaterialSelects(); }
+  $('f_material').value=r.material||MATERIALS[0];
+  NUMKEYS.forEach(function(k){ var el=$('f_'+k); if(el) el.value=(r[k]==null?'':r[k]); });
+  $('f_note').value=r.note||'';
+  photos=(r.photos||[]).slice();
+  setMode(photos.length?'photo':'manual');
+  renderPhotos();
+  go('entry');
+  setTimeout(function(){ window.scrollTo({top:0,behavior:'smooth'}); },50);
+}
+function delRecord(id){
+  modal({title:'删除这条历史记录？',danger:true,
+    msg:'记录 <b>'+esc(id)+'</b> 将被永久删除，<b>无法撤销</b>。建议先导出 JSON 备份。',
+    ok:'确认删除',onOk:function(){
+      DB=DB.filter(function(r){return r.id!==id;});
+      if(save()){ toast('已删除 '+id); renderAll(); }
+    }});
+}
+// 标记已核对：把「待人工核对」提醒消除（空白项视为该数据本就无此项），并写入日志可追溯
+function clearPending(id){
+  var r=null; DB.forEach(function(x){ if(x.id===id) r=x; });
+  if(!r) return;
+  var n=(r.pending||[]).length;
+  if(!n){ toast('这条记录没有待核对项'); return; }
+  r.pending=[];
+  r.logs=(r.logs||[]).concat([{t:todayStr(),a:'标记已核对：'+n+' 项空白视为无数据，提醒已消除'}]);
+  if(save()){ toast('已标记核对（'+n+' 项），提醒已消除'); renderAll(); }
+}
+
+/* ---------- 照片 ---------- */
+function renderPhotos(){
+  var box=$('photoList');
+  var h=photos.map(function(p,i){
+    return '<div class="ph"><img src="'+p+'" onclick="viewImg(this.src)"><div class="del" onclick="rmPhoto('+i+')">×</div></div>';
+  }).join('');
+  if(photos.length<3){
+    h+='<div class="phadd" onclick="document.getElementById(\'phFile\').click()">'+
+      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7d9895" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg>'+
+      '<span>拍照/选图</span></div>';
+  }
+  box.innerHTML=h;
+}
+function rmPhoto(i){ photos.splice(i,1); renderPhotos(); }
+function addPhotos(inp){
+  var files=Array.prototype.slice.call(inp.files||[]);
+  inp.value='';
+  files.slice(0,3-photos.length).forEach(function(f){
+    var rd=new FileReader();
+    rd.onload=function(e){
+      var img=new Image();
+      img.onload=function(){
+        var W=800, sc=Math.min(1,W/img.width);
+        var c=document.createElement('canvas');
+        c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        photos.push(c.toDataURL('image/jpeg',0.72));
+        renderPhotos();
+      };
+      img.src=e.target.result;
+    };
+    rd.readAsDataURL(f);
+  });
+}
+
+/* ---------- AI 识别结果导入 ---------- */
+var AI_PROMPT = '请识别这张陶瓷工艺手写记录表照片，输出 JSON 数组，不要任何多余说明文字。\\n每个对象字段（无法确认的字段值填 null，严禁编造）：\\n{"productNo":产品编号(文本),"createdAt":"YYYY-MM-DD","process":"一次烧|二次烧|还原烧","material":"瓷泥|粉料|其他","temp1":一次烧成温度,"temp2":二次烧成温度,"white":白度,"absorb":吸水,"shrink":收缩,"stand":站立,"density":比重,"loi":烧矢,"expand":膨胀系数,"flow":流速,"fine":细度,"strength":坯强,"note":备注}\\n数值字段一律输出纯数字，不带单位。';
+function openAIImport(){
+  modal({
+    title:'AI 识别结果导入',
+    msg:'手机拍下手写记录表 → 把照片发到 AI 对话里，附上下面的提示词 → 把返回的 JSON 粘贴到这里，一键入库。<b>值为 null 的字段会自动标注【待人工核对】</b>，不会编造数据。',
+    body:'<div class="actions" style="margin-top:0;margin-bottom:10px"><button class="btn sm ghost" onclick="copyText(AI_PROMPT.replace(/\\\\n/g,String.fromCharCode(10)));">复制识别提示词</button></div>'+
+         '<div class="f"><label>粘贴 JSON（支持单条对象或数组，条数不限）</label>'+
+         '<textarea id="aiTxt" style="min-height:150px;font-size:14px" placeholder=\'[{"productNo":"TC-2605","temp1":1230,"white":null}]\'></textarea></div>',
+    ok:'解析并入库',
+    onOk:function(){
+      var raw=($('aiTxt').value||'').trim();
+      if(!raw){ toast('请先粘贴内容'); return false; }
+      raw=raw.replace(/^```(json)?/i,'').replace(/```$/,'').trim();
+      var data;
+      try{ data=JSON.parse(raw); }catch(e){ toast('JSON 格式有误，请检查是否完整复制'); return false; }
+      if(!Array.isArray(data)) data=[data];
+      var n=0,p=0;
+      data.forEach(function(x){
+        if(!x || typeof x!=='object') return;
+        var o={
+          productNo:(x.productNo||x['产品编号']||'').toString().trim()||'待人工核对',
+          createdAt:(x.createdAt||'').match(/^\d{4}-\d{2}-\d{2}$/)?x.createdAt:todayStr(),
+          process:['一次烧','二次烧','还原烧'].indexOf(x.process)>=0?x.process:'一次烧',
+          material:x.material||MATERIALS[0],
+          note:(x.note||'').toString()
+        };
+        var pend=[];
+        NUMKEYS.forEach(function(k){ var v=num(x[k]); o[k]=v; if(v===null) pend.push(k); });
+        if(o.material && MATERIALS.indexOf(o.material)<0) MATERIALS.push(o.material);
+        o.id=nextId(o.createdAt); o.ts=Date.now(); o.pending=pend; o.photos=photos.slice();
+        o.logs=[{t:todayStr(),a:'由 AI 识别结果导入'+(pend.length?'，'+pend.length+' 项待人工核对':'')}];
+        DB.push(o); n++; p+=pend.length;
+      });
+      if(!n){ toast('没有解析到有效记录'); return false; }
+      if(save()){ photos=[]; renderPhotos(); toast('已导入 '+n+' 条'+(p?'，共 '+p+' 项待人工核对':'')); renderAll(); fillMaterialSelects(); go('table'); }
+    }
+  });
+}
+
+/* ---------- OCR 自动识别（可选，需自备密钥） ---------- */
+var OCR_KEY='wb_ceramic_ocr';
+var ocrCfg={provider:'baidu',mode:'direct',proxy:'http://127.0.0.1:8787',key:'',secret:'',token:'',exp:0};
+function loadOCR(){ try{ var s=JSON.parse(localStorage.getItem(OCR_KEY)||'null'); if(s) ocrCfg=Object.assign(ocrCfg,s); }catch(e){} }
+function saveOCR(){ try{ localStorage.setItem(OCR_KEY,JSON.stringify(ocrCfg)); }catch(e){} }
+function ocrReady(){
+  if(ocrCfg.provider!=='baidu') return false;
+  if(ocrCfg.mode==='proxy') return !!ocrCfg.proxy && !!ocrCfg.key && !!ocrCfg.secret;
+  return !!ocrCfg.key && !!ocrCfg.secret;
+}
+function renderOCRStatus(){
+  var b=document.querySelector('.seg-gear'); if(!b) return;
+  b.classList.toggle('on', ocrReady());
+  b.textContent='OCR 设置'+(ocrReady()?' ✓':'');
+}
+function openOCRSettings(){
+  loadOCR();
+  modal({
+    title:'OCR 自动识别设置',
+    msg:'配置你自己的手写 OCR 密钥后，上传照片可一键自动识别回填。<b>密钥仅存于本机浏览器 localStorage，不会发往任何第三方</b>（仅调用 OCR 厂商 API 时由其收取）。未配置时工作台完全离线，识别仍可用「AI 识别结果导入」走对话方式。',
+    body:'<div class="f"><label>识别服务商</label><select id="oc_p"><option value="baidu">百度智能云 · 手写文字识别</option><option value="tencent" disabled>腾讯云（暂未接入，建议走对话识别）</option></select></div>'+
+         '<div class="f"><label>调用方式</label><select id="oc_mode" onchange="var p=document.getElementById(\'oc_proxyRow\');if(p)p.style.display=this.value===\'proxy\'?\'block\':\'none\';"><option value="direct">直连百度（需部署到联网域名，本地 file:// 打开会被 CORS 拦截）</option><option value="proxy">本地代理（推荐：配 proxy.js 后本地文件也能用）</option></select></div>'+
+         '<div class="f" id="oc_proxyRow" style="display:'+(ocrCfg.mode==='proxy'?'block':'none')+'"><label>OCR 代理地址（本地或公网）</label><input id="oc_proxy" placeholder="本地 http://127.0.0.1:8787，手机端填公网代理如 https://xxx.onrender.com"></div>'+
+         '<div class="f"><label>API Key</label><input id="oc_k" placeholder="百度：API Key"></div>'+
+         '<div class="f"><label>Secret Key</label><input id="oc_s" type="password" placeholder="百度：Secret Key" autocomplete="new-password"></div>'+
+         '<div class="hint">本地双击打开 HTML 时浏览器会因 CORS 拦截直连百度的请求（报错 failed to fetch）。解决方法：运行同目录下的 <b>ceramic-ocr-proxy.js</b>（node ceramic-ocr-proxy.js），调用方式选「本地代理」，即可绕开限制。密钥仅存本机，图片只经你本机和百度。'+
+         '<br><b>手机端用法：</b>本工作台部署到公网后，手机浏览器打开即可录入/查看/导出。想手机端「上传照片自动识别」，把此地址填为你部署的<b>公网 OCR 代理</b>（把随附的 server.js 部署到 Render/Railway 等免费 Node 平台，设 BAIDU_OCR_KEY/SECRET 环境变量即得地址）。不想部署公网代理时，点「AI 识别结果导入」把照片发到 AI 对话、粘贴返回 JSON 同样可用。</div>',
+    ok:'保存', cancel:'取消',
+    onOk:function(){
+      ocrCfg.provider=$('oc_p').value;
+      ocrCfg.mode=$('oc_mode').value;
+      ocrCfg.proxy=($('oc_proxy').value||'').trim();
+      ocrCfg.key=($('oc_k').value||'').trim();
+      ocrCfg.secret=($('oc_s').value||'').trim();
+      if(ocrCfg.provider==='baidu' && (!ocrCfg.key||!ocrCfg.secret)){ toast('请填写 API Key 与 Secret Key'); return false; }
+      if(ocrCfg.mode==='proxy' && !ocrCfg.proxy){ toast('请填写本地代理地址'); return false; }
+      saveOCR(); renderOCRStatus(); toast('OCR 设置已保存'+(ocrReady()?'，可开始识别':'（尚未生效）'));
+    }
+  });
+  $('oc_p').value=ocrCfg.provider; $('oc_mode').value=ocrCfg.mode; $('oc_proxy').value=ocrCfg.proxy; $('oc_k').value=ocrCfg.key; $('oc_s').value=ocrCfg.secret;
+}
+function baiduToken(){
+  if(ocrCfg.token && ocrCfg.exp>Date.now() && ocrCfg._tkey===ocrCfg.key && ocrCfg._tsec===ocrCfg.secret) return Promise.resolve(ocrCfg.token);
+  var url='https://aip.baidubce.com/oauth/2.0/token?grant_type=client_credentials&client_id='+encodeURIComponent(ocrCfg.key)+'&client_secret='+encodeURIComponent(ocrCfg.secret);
+  return fetch(url).then(function(r){return r.json();}).then(function(d){
+    if(!d.access_token) throw new Error(d.error_description||d.error||'获取 token 失败');
+    ocrCfg.token=d.access_token; ocrCfg.exp=Date.now()+(d.expires_in?d.expires_in*1000:2592000000); ocrCfg._tkey=ocrCfg.key; ocrCfg._tsec=ocrCfg.secret; saveOCR(); return d.access_token;
+  });
+}
+function callOCR(dataUrl){
+  if(ocrCfg.provider!=='baidu') return Promise.reject(new Error('当前仅支持百度 OCR'));
+  var b64=dataUrl.split(',')[1]||dataUrl;
+  if(ocrCfg.mode==='proxy'){
+    var u=normalizeProxy(ocrCfg.proxy)+'/ocr';
+    return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:b64,key:ocrCfg.key,secret:ocrCfg.secret})})
+      .then(function(r){return r.json();}).then(function(d){
+        if(d.error) throw new Error(d.error);
+        return d.text||'';
+      });
+  }
+  return baiduToken().then(function(tok){
+    var fd=new URLSearchParams(); fd.append('image',b64);
+    return fetch('https://aip.baidubce.com/rest/2.0/ocr/v1/handwriting?access_token='+tok,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()});
+  }).then(function(r){return r.json();}).then(function(d){
+    if(d.error_code) throw new Error(d.error_msg||('百度OCR错误 '+d.error_code));
+    return (d.words_result||[]).map(function(w){return w.words;}).join('\n');
+  });
+}
+function normalizeProxy(u){
+  u=(u||'').trim();
+  if(!u) return 'http://127.0.0.1:8787';
+  // 仅本地地址做 http/localhost 归一化；含域名的公网地址（如 https://xxx.onrender.com）保持原协议，
+  // 避免被强制降级为 http 导致手机端连接失败
+  if(/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(u)){
+    u=u.replace(/^https:/i,'http:').replace(/localhost/i,'127.0.0.1');
+  }
+  return u.replace(/\/+$/,'');
+}
+function probeProxy(u){
+  u=normalizeProxy(u);
+  try{ return fetch(u,{method:'GET',cache:'no-store'}).then(function(r){return r.status<500;}).catch(function(){return false;}); }
+  catch(e){ return Promise.resolve(false); }
+}
+// 把 OCR 文本逐行解析为字段：仅在「本行」或「本行+下一行」内匹配，杜绝跨行串值
+// 把手写记录表 OCR 文本解析为记录数组。
+// 关键优化：按「烧成温度」把表格切成多块（同一产品、不同温度 = 多条记录），
+// 每块独立抽取性能参数，彻底避免跨温度串值。
+function parseOcrToFields(text){
+  var lines=text.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
+  function reEsc(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+  function clean(s){ return s? s.replace(/[,，\s]/g,'') : null; }
+  function firstTemp(line){ var m=line.match(/(\d{3,4})/); return m?parseInt(m[1],10):null; }
+  // 判断某行属于哪种温度标记
+  function classify(line){
+    if(/二次烧/.test(line)) return {type:'temp2'};
+    if(/一次烧/.test(line)) return {type:'temp1'};
+    var m=line.match(/(?:温度[：: ]*)?(\d{3,4})\s*[℃°]?\s*C?/i);
+    if(m){ var t=parseInt(m[1],10); if(t>=900&&t<=1500) return {type:'block',temp:t}; }
+    return null;
+  }
+  // 纯数值行（仅数字+单位/符号），用于承接上一行的标签
+  function bareNum(line){
+    if(!line) return null;
+    var stripped=line.replace(/[0-9.%℃°º\-]/g,'');
+    if(/[一-鿿A-Za-z]/.test(stripped)) return null;
+    var m=line.match(/([0-9]+(?:\.[0-9]+)?)/);
+    return m?m[1]:null;
+  }
+  var KW={
+    temp1:['一次烧成温度','一次烧温度','一次烧成','一次烧','1次烧','1#烧'],
+    temp2:['二次烧成温度','二次烧温度','二次烧成','二次烧','2次烧','2#烧'],
+    white:['白度','白','白变','白渡'],
+    absorb:['吸水率','吸水'],
+    shrink:['收缩率','收缩','收酒'],
+    stand:['站立性','站立','立'],
+    density:['比重','密度'],
+    loi:['烧矢','烧失量','烧失','烧失率','loi','烧关','烧夫'],
+    expand:['膨胀系数','膨胀','膨涨','膨胧','彭胀'],
+    flow:['流速','流动度','流值'],
+    fine:['细度'],
+    strength:['坯体强度','坯强','强度','素强','强']
+  };
+  // 抽取产品编号/方案/原料/备注/工艺
+  function extractMeta(blocks){
+    var all=lines.join('\n');
+    var pn=null;
+    ['产品编号','样品编号','样号','编号','批号'].forEach(function(k){ if(pn) return; var m=all.match(new RegExp(reEsc(k)+'[\\s：:]*([A-Za-z0-9\\-]{1,20})','i')); if(m) pn=m[1]; });
+    var mat=null;
+    ['原料','泥料','坯料','配方'].forEach(function(k){ if(mat) return; var m=all.match(new RegExp(reEsc(k)+'[\\s：:]*([^\\n（(]{1,12})','i')); if(m) mat=m[1].trim(); });
+    var noteLine=lines.filter(function(l){return /备注/.test(l);})[0];
+    var note=noteLine?noteLine.replace(/备注[\s：:]*/,'').trim():'';
+    var proc='一次烧';
+    if(/还原烧|还原/.test(all)) proc='还原烧';
+    else { var has2=blocks&&blocks.some(function(b){return /二次烧|2次烧|二烧/.test(b.lines.join(''));}); proc=has2?'二次烧':'一次烧'; }
+    return {productNo:pn, process:proc, material:mat, note:note};
+  }
+  // ===== 表格模式（表头行 + 数据行数值挤一行，如百度手写 OCR 的规整记录表）=====
+  function fieldHits(line){
+    var hits=[];
+    for(var key in KW){
+      for(var j=0;j<KW[key].length;j++){
+        var i=line.indexOf(KW[key][j]);
+        if(i>=0){ hits.push({key:key, idx:i}); break; }
+      }
+    }
+    return hits;
+  }
+  var headerOrder=null;
+  lines.forEach(function(line){
+    var hits=fieldHits(line);
+    if(hits.length>=3 && !/\d/.test(line)){
+      if(!headerOrder || hits.length>headerOrder.length){
+        headerOrder=hits.slice().sort(function(a,b){return a.idx-b.idx;}).map(function(h){return h.key;});
+      }
+    }
+  });
+  if(headerOrder){
+    // 白度+吸水 连写拆分：白度 50-100(≤2位小数)，吸水 0.5-25(≤1位小数)
+    function splitWhiteAbsorb(s){
+      s=s.replace(/[^\d.]/g,'');
+      var best=null, fallback=null;
+      for(var i=1;i<s.length;i++){
+        var w=s.slice(0,i), a=s.slice(i);
+        var wv=parseFloat(w), av=parseFloat(a);
+        if(isNaN(wv)||isNaN(av)||wv>100) continue;
+        if(av<0.5||av>25) continue;
+        var wdec=(w.split('.')[1]||'').length, adec=(a.split('.')[1]||'').length;
+        if(wdec>2||adec>1) continue;
+        var score=(wv>=50&&wv<=100)?2:-2;
+        score-=wdec*0.3+adec*0.3;
+        var cand={white:wv,absorb:av,score:score};
+        if(!fallback||score>fallback.score) fallback=cand;
+        if(wv>=50&&wv<=100){ if(!best||score>best.score) best=cand; }
+      }
+      return best||fallback;
+    }
+    // 尾部 = 站立(1位小数).比重(1位小数).烧失(0-2位小数) [+膨胀系数(余数，无小数点)]
+    // 膨胀的 x10^-7 指数后缀先剥离，余数即膨胀系数本身
+    function parseTail(c){
+      var m=c.match(/^(\d+)\.(\d)(\d+)\.(\d)(\d+)\.(\d{1,2})(.*)$/);
+      if(m){ return {stand:parseFloat(m[1]+'.'+m[2]), density:parseFloat(m[3]+'.'+m[4]), loi:parseFloat(m[5]+'.'+m[6]), expand:(m[7]!=='')?parseFloat(m[7]):null}; }
+      m=c.match(/^(\d+)\.(\d)(\d+)\.(\d)(\d+)(.*)$/);
+      if(m){ return {stand:parseFloat(m[1]+'.'+m[2]), density:parseFloat(m[3]+'.'+m[4]), loi:parseFloat(m[5]), expand:(m[6]!=='')?parseFloat(m[6]):null}; }
+      return null;
+    }
+    function parseRow(line){
+      var tm=line.match(/(\d{3,4})\s*[°℃]?\s*C/i);
+      if(!tm) return null;
+      var temp=parseInt(tm[1],10);
+      if(temp<900||temp>1500) return null;
+      var rest=line.slice(tm[0].length).replace(/[^\d.%xX×]/gi,'');      // 仅留数字/./%/x
+      var parts=rest.split('%');
+      if(parts.length<2) return null;
+      var aStr=parts[0], bStr=parts[1], cStr=parts.length>=3?parts.slice(2).join('%'):'';
+      var shrink=parseFloat(bStr);                                        // 收缩率在两个 % 之间，干净
+      var wa=splitWhiteAbsorb(aStr);                                      // 白度+吸水 连写拆分
+      var c=cStr.replace(/[xX×]\s*\d*$/,'');                              // 去掉膨胀 x10^-7 指数后缀
+      var three=parseTail(c);                                             // 站立.比重.烧失(+膨胀余数)
+      return {
+        temp1:temp,
+        map:{
+          white: wa?wa.white:null,
+          absorb: wa?wa.absorb:null,
+          shrink: shrink,
+          stand: three?three.stand:null,
+          density: three?three.density:null,
+          loi: three?three.loi:null,
+          expand: three?three.expand:null
+        }
+      };
+    }
+    var records=[];
+    lines.forEach(function(line){
+      var r=parseRow(line);
+      if(r) records.push(r);
+    });
+    var meta=extractMeta([]);
+    return {records:records, productNo:meta.productNo, process:meta.process, material:meta.material, note:meta.note};
+  }
+  // 在一块文本内抽取属性（块级作用域，杜绝跨温度串值）
+  function parseBlock(bl){
+    var map={};
+    bl.forEach(function(line,idx){
+      for(var key in KW){
+        for(var j=0;j<KW[key].length;j++){
+          var raw=KW[key][j], k=reEsc(raw);
+          if(line.indexOf(raw)<0) continue;
+          var m=line.match(new RegExp(k+'[\\s：:=]*[是为]?\\s*([0-9]+(?:\\.[0-9]+)?)'));
+          if(m){ map[key]=clean(m[1]); break; }
+          var m2=line.match(new RegExp('([0-9]+(?:\\.[0-9]+)?)\\s*(?:\\(|\\[)?\\s*'+k));
+          if(m2){ map[key]=clean(m2[1]); break; }
+          if(idx+1<bl.length){ var bn=bareNum(bl[idx+1]); if(bn){ map[key]=clean(bn); break; } }
+        }
+      }
+    });
+    return map;
+  }
+  // 按温度切块
+  var blocks=[], cur=null, pre=[];
+  lines.forEach(function(line){
+    var c=classify(line);
+    if(!c){ if(cur) cur.lines.push(line); else pre.push(line); return; }
+    if(c.type==='block'){ cur={temp1:c.temp,lines:[line]}; blocks.push(cur); }
+    else { var t=firstTemp(line); if(!cur){ cur={temp1:(c.type==='temp1'?t:null),lines:[line]}; blocks.push(cur); } else cur.lines.push(line); }
+  });
+  if(blocks.length && pre.length){ blocks[0].lines=pre.concat(blocks[0].lines); }
+  var meta=extractMeta(blocks);
+  var records;
+  if(blocks.length===0){ var sm=parseBlock(pre.length?pre:lines); records=[{temp1:sm.temp1||null,map:sm}]; }
+  else { records=blocks.map(function(b){ var m=parseBlock(b.lines); if(m.temp1==null) m.temp1=b.temp1; return {temp1:m.temp1,map:m}; }); }
+  return {records:records, productNo:meta.productNo, process:meta.process, material:meta.material, note:meta.note};
+}
+function highlightPending(pend){
+  NUMKEYS.forEach(function(k){
+    var el=$('f_'+k); if(!el) return;
+    el.classList.toggle('pend', pend.indexOf(k)>=0);
+    el.oninput=function(){ this.classList.remove('pend'); };
+  });
+}
+// 最近一次 OCR 解析结果，供「批量导入」按钮使用
+var lastOCR=null;
+var lastOcrFilled=false; // 仅当由「识别」按钮回填表单时才为 true，用于区分「OCR 未识别」与「用户照原图主动留空」
+// 单一记录：解析明细
+function renderDetailSingle(rec){
+  var dt='<b>解析明细（单条）</b> ';
+  NUMKEYS.forEach(function(k){
+    var f=FIELDS.filter(function(x){return x.k===k;})[0];
+    var v=rec.map[k];
+    dt+='<span class="dt'+(v==null?' miss':'')+'">'+f.t+(v==null?'✗':'：'+v)+'</span>';
+  });
+  $('ocrDetailWrap').innerHTML=dt;
+  $('ocrDetailWrap').classList.remove('hide');
+}
+// 多条记录（多个烧成温度）：逐条列出 + 批量导入按钮
+function renderDetailMulti(r){
+  var html='<b>识别到 '+r.records.length+' 个烧成温度，将按「一个温度一条记录」导入（同产品编号自动关联，便于做温度-性能对比）</b><div class="recs">';
+  r.records.forEach(function(rec,idx){
+    var got=NUMKEYS.filter(function(k){return k!=='temp2' && rec.map[k]!=null;}).length;
+    var temp=rec.temp1!=null?rec.temp1+'℃':'未识别';
+    html+='<div class="recitem"><div class="rct">第'+(idx+1)+'条 · 烧成温度 <b>'+temp+'</b> · 已识别 '+got+' 项</div><div class="rcd">';
+    NUMKEYS.forEach(function(k){
+      if(k==='temp1'||k==='temp2') return;
+      var f=FIELDS.filter(function(x){return x.k===k;})[0];
+      var v=rec.map[k];
+      html+='<span class="dt'+(v==null?' miss':'')+'">'+f.t+(v==null?'✗':'：'+v)+'</span>';
+    });
+    html+='</div></div>';
+  });
+  html+='</div><div class="recact"><button class="btn sm primary" onclick="batchImport()">批量导入全部 '+r.records.length+' 条</button><span class="hint">或手动调整上方表单后点「保存并存档」只存第 1 条</span></div>';
+  $('ocrDetailWrap').innerHTML=html;
+  $('ocrDetailWrap').classList.remove('hide');
+}
+// 批量导入：每个烧成温度生成一条记录，共享产品编号/方案/原料/备注/照片
+function batchImport(){
+  var r=lastOCR; if(!r||!r.records||!r.records.length){ toast('没有可导入的识别结果'); return; }
+  var createdAt=$('f_createdAt').value||todayStr();
+  var pid=($('f_productNo').value||'').trim()||r.productNo||'';
+  var proc=$('f_process').value||r.process||'一次烧';
+  var mat=($('f_material').value||'').trim()||r.material||'';
+  var note=($('f_note').value||'').trim()||r.note||'';
+  if(mat && MATERIALS.indexOf(mat)<0) MATERIALS.push(mat);
+  var NUMF=['temp2','white','absorb','shrink','stand','density','loi','expand','flow','fine','strength'];
+  var added=0;
+  r.records.forEach(function(rec){
+    var o={productNo:pid,createdAt:createdAt,process:proc,material:mat,note:note};
+    o.temp1=num(rec.temp1);
+    NUMF.forEach(function(k){ o[k]=num(rec.map[k]); });
+    var pend=NUMF.filter(function(k){ return k!=='temp2' && o[k]==null; });
+    o.id=nextId(createdAt); o.ts=Date.now(); o.pending=pend;
+    o.photos=photos.slice();
+    o.logs=[{t:todayStr(),a:'OCR 批量识别导入（'+(rec.temp1!=null?rec.temp1+'℃':'未识别温度')+'）'+(photos.length?'，含 '+photos.length+' 张照片':'')}];
+    DB.push(o); added++;
+  });
+  if(save()){
+    toast('已批量导入 '+added+' 条（按烧成温度分记录，同产品编号自动关联）');
+    resetForm(true); renderAll(); go('table');
+  }
+}
+function recognizePhoto(){
+  if(!ocrReady()){ openOCRSettings(); return; }
+  if(!photos.length){ toast('请先上传手写记录表照片'); return; }
+  var btn=$('ocrBtn'); btn.disabled=true; $('ocrStat').textContent='识别中…';
+  var chain;
+  if(ocrCfg.mode==='proxy'){
+    chain=probeProxy(ocrCfg.proxy).then(function(ok){
+      if(!ok) throw new Error('__PROXY_OFFLINE__');
+      return callOCR(photos[0]);
+    });
+  } else {
+    chain=callOCR(photos[0]);
+  }
+  chain.then(function(text){
+    var r=parseOcrToFields(text);
+    lastOCR=r;
+    lastOcrFilled=true; // 本次为 OCR 回填，未识别字段保存时应标「待人工核对」
+    $('ocrRaw').textContent = text ? text : '（百度未识别出任何文字）';
+    $('ocrRawWrap').classList.remove('hide');
+    if(r.productNo) $('f_productNo').value=r.productNo;
+    $('f_process').value=r.process;
+    if(r.material) $('f_material').value=r.material;
+    if(r.note) $('f_note').value=r.note;
+    if(r.records.length<=1){
+      var rec=r.records[0];
+      if(rec.temp1!=null) $('f_temp1').value=rec.temp1;
+      NUMKEYS.forEach(function(k){ if(k!=='temp1' && rec.map[k]!=null) $('f_'+k).value=rec.map[k]; });
+      var pend=NUMKEYS.filter(function(k){ return k!=='temp2' && rec.map[k]==null; });
+      highlightPending(pend);
+      renderDetailSingle(rec);
+      $('ocrStat').textContent='已识别 '+(NUMKEYS.length-pend.length)+'/'+NUMKEYS.length+' 项，请核对后保存（红框/明细✗为未识别）';
+    } else {
+      var rec0=r.records[0];
+      if(rec0.temp1!=null) $('f_temp1').value=rec0.temp1;
+      NUMKEYS.forEach(function(k){ if(k!=='temp1' && rec0.map[k]!=null) $('f_'+k).value=rec0.map[k]; });
+      var pend0=NUMKEYS.filter(function(k){ return k!=='temp2' && rec0.map[k]==null; });
+      highlightPending(pend0);
+      renderDetailMulti(r);
+      $('ocrStat').textContent='识别到 '+r.records.length+' 个烧成温度，已预填第 1 条；可「批量导入全部」或手动调整后保存';
+    }
+    toast('识别完成，请逐项核对');
+  }).catch(function(e){
+    var msg=e&&e.message?e.message:(''+e);
+    if(msg==='__PROXY_OFFLINE__'){
+      $('ocrStat').textContent='识别失败：连不上本地代理';
+      toast('连不上本地代理！请确认「启动OCR代理.bat」已双击运行、黑窗口未关闭，且 OCR 设置里地址为 http://127.0.0.1:8787');
+    } else {
+      $('ocrStat').textContent='识别失败：'+msg;
+      toast('OCR 识别失败：'+msg+'（可改用「AI 识别结果导入」走对话）');
+    }
+  }).then(function(){ btn.disabled=false; });
+}
+
+/* ---------- 今天要处理 ---------- */
+function renderToday(){
+  $('todayDate').textContent=todayStr()+' 星期'+'日一二三四五六'[new Date().getDay()];
+  var t=todayStr();
+  var pendRs=DB.filter(function(r){return (r.pending||[]).length;});
+  var todayRs=DB.filter(function(r){return r.createdAt===t;});
+  var noPn=DB.filter(function(r){return !r.productNo||r.productNo==='待人工核对';});
+  var h='';
+  if(pendRs.length){
+    var totalP=0; pendRs.forEach(function(r){totalP+=r.pending.length;});
+    h+='<div class="tditem warnrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d43f2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>'+
+      '<div class="txt"><b>'+pendRs.length+' 条记录共 '+totalP+' 项待人工核对</b>：'+pendRs.slice(0,3).map(function(r){return esc(r.id)+'（'+esc(r.productNo)+'）';}).join('、')+(pendRs.length>3?' 等':'')+'</div>'+
+      '<button class="go" onclick="quick(\'pend\');go(\'table\')">去补录</button></div>';
+  }
+  if(noPn.length){
+    h+='<div class="tditem warnrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d43f2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>'+
+      '<div class="txt"><b>'+noPn.length+' 条记录缺产品编号</b>，请尽快补全，否则无法按编号检索</div>'+
+      '<button class="go" onclick="editRecord(\''+noPn[0].id+'\')">立即补全</button></div>';
+  }
+  h+='<div class="tditem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'+
+    '<div class="txt">今天（'+t+'）已录入 <b>'+todayRs.length+'</b> 条'+(todayRs.length?'：'+todayRs.map(function(r){return esc(r.productNo);}).join('、'):'，还没开始录入')+'</div>'+
+    '<button class="go" onclick="go(\'entry\');resetForm(false)">新增一条</button></div>';
+  if(DB.length>=30){
+    h+='<div class="tditem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b7791f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>'+
+      '<div class="txt">数据已积累 <b>'+DB.length+'</b> 条，建议导出一次备份，防止清缓存丢失</div>'+
+      '<button class="go" onclick="exportJSON()">导出备份</button></div>';
+  }
+  $('todayList').innerHTML=h;
+
+  var pn={}; DB.forEach(function(r){ if(r.productNo) pn[r.productNo]=1; });
+  var mth=todayStr().slice(0,7);
+  var pcount=0; pendRs.forEach(function(r){pcount+=r.pending.length;});
+  $('statsBox').innerHTML=
+    stat(DB.length,'累计记录')+
+    stat(Object.keys(pn).length,'产品编号数')+
+    stat(DB.filter(function(r){return (r.createdAt||'').slice(0,7)===mth;}).length,'本月新增')+
+    stat(pcount,'待人工核对项',pcount>0);
+}
+function stat(n,l,w){ return '<div class="stat'+(w?' warn':'')+'"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>'; }
+
+/* ---------- 筛选 ---------- */
+function filtered(){
+  var pn=($('q_pn').value||'').trim().toLowerCase();
+  var d1=$('q_d1').value, d2=$('q_d2').value;
+  var pr=$('q_process').value, mt=$('q_material').value;
+  var tf=$('q_tf').value, t1=num($('q_t1').value), t2=num($('q_t2').value);
+  return DB.filter(function(r){
+    if(pn && (r.productNo||'').toLowerCase().indexOf(pn)<0) return false;
+    if(d1 && (r.createdAt||'')<d1) return false;
+    if(d2 && (r.createdAt||'')>d2) return false;
+    if(pr && r.process!==pr) return false;
+    if(mt && r.material!==mt) return false;
+    if(t1!==null && (r[tf]===null||r[tf]===undefined||r[tf]<t1)) return false;
+    if(t2!==null && (r[tf]===null||r[tf]===undefined||r[tf]>t2)) return false;
+    if(onlyPend && !(r.pending||[]).length) return false;
+    return true;
+  }).sort(function(a,b){ return (b.createdAt+b.id) < (a.createdAt+a.id) ? -1 : 1; });
+}
+function quick(k){
+  var d=new Date();
+  if(k==='clear'){ ['q_pn','q_d1','q_d2','q_t1','q_t2'].forEach(function(i){$(i).value='';}); $('q_process').value=''; $('q_material').value=''; onlyPend=false; }
+  if(k==='today'){ $('q_d1').value=todayStr(); $('q_d2').value=todayStr(); }
+  if(k==='7'||k==='30'){ $('q_d1').value=todayStr(new Date(d.getTime()-(parseInt(k,10)-1)*86400000)); $('q_d2').value=todayStr(); }
+  if(k==='pend'){ onlyPend=!onlyPend; }
+  $('chipPend').classList.toggle('on',onlyPend);
+  renderTable();
+}
+function toggleView(){ view = view==='table'?'card':'table'; renderTable(); }
+
+/* ---------- 表格 ---------- */
+function cell(r,k){
+  if((r.pending||[]).indexOf(k)>=0) return '<span class="pend">待人工核对</span>';
+  var v=r[k];
+  if(v===null||v===undefined||v==='') return '<span class="mut">—</span>';
+  return esc(v);
+}
+function pbadge(p){
+  var c=p==='二次烧'?'b1':(p==='还原烧'?'b2':'');
+  return '<span class="badge '+c+'">'+esc(p||'-')+'</span>';
+}
+function renderTable(){
+  var rs=filtered();
+  $('filterCount').textContent='命中 '+rs.length+' / 共 '+DB.length+' 条';
+  $('viewBtn').textContent = view==='table' ? '切换卡片视图' : '切换表格视图';
+
+  // 摘要
+  function avg(k){ var a=rs.map(function(r){return r[k];}).filter(function(v){return typeof v==='number';}); if(!a.length) return '—';
+    var s=0; a.forEach(function(v){s+=v;}); return (s/a.length).toFixed(2); }
+  $('sumbar').innerHTML = rs.length
+    ? '<div><span>均 一次烧温</span><b>'+avg('temp1')+' ℃</b></div>'+
+      '<div><span>均 白度</span><b>'+avg('white')+' %</b></div>'+
+      '<div><span>均 吸水</span><b>'+avg('absorb')+' %</b></div>'+
+      '<div><span>均 收缩</span><b>'+avg('shrink')+' %</b></div>'+
+      '<div><span>均 坯强</span><b>'+avg('strength')+' MPa</b></div>'
+    : '<div><span>当前筛选条件下没有记录</span></div>';
+
+  if(view==='table'){
+    $('cardWrap').classList.add('hide'); $('tableWrap').classList.remove('hide');
+    if(!rs.length){ $('tableWrap').innerHTML='<div class="empty">没有匹配的记录，试试放宽筛选条件</div>'; return; }
+    var thExtra='<th>烧成方案</th><th>原料</th>';
+    var head='<tr><th>操作</th>'+FIELDS.slice(0,3).map(function(f){return '<th>'+esc(f.t)+'</th>';}).join('')+thExtra+
+      FIELDS.slice(3).map(function(f){return '<th class="'+(f.n?'num':'')+'">'+esc(f.t)+(f.u?'<span class="unit"> '+f.u+'</span>':'')+'</th>';}).join('')+'</tr>';
+    var body=rs.map(function(r){
+      var np=(r.pending||[]).length;
+      return '<tr>'+
+        '<td>'+(np?'<button class="rowbtn ok" onclick="clearPending(\''+r.id+'\')">已核对</button>':'')+'<button class="rowbtn" onclick="detail(\''+r.id+'\')">详情</button></td>'+
+        '<td class="idc">'+esc(r.id)+'</td><td>'+esc(r.createdAt)+'</td><td><b>'+esc(r.productNo)+'</b></td>'+
+        '<td>'+pbadge(r.process)+'</td><td>'+esc(r.material||'-')+'</td>'+
+        FIELDS.slice(3).map(function(f){ return '<td class="'+(f.n?'num':'')+'">'+cell(r,f.k)+'</td>'; }).join('')+
+      '</tr>';
+    }).join('');
+    $('tableWrap').innerHTML='<div class="tblbox"><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'+
+      '<div class="hint">左右滑动查看全部字段。「待人工核对」为「🔍 识别」未能识别出的项；点「已核对」可消除提醒，点详情可补录。</div>';
+  }else{
+    $('tableWrap').classList.add('hide'); $('cardWrap').classList.remove('hide');
+    if(!rs.length){ $('cardWrap').innerHTML='<div class="empty">没有匹配的记录，试试放宽筛选条件</div>'; return; }
+    $('cardWrap').innerHTML=rs.map(function(r){
+      var np=(r.pending||[]).length;
+      return '<div class="rc">'+
+        '<div class="h"><span class="id">'+esc(r.id)+'</span>'+pbadge(r.process)+
+          (np?'<span class="pend">'+np+' 项待核对</span>':'')+'<span class="dt">'+esc(r.createdAt)+'</span></div>'+
+        '<div class="pn">'+esc(r.productNo)+' <span class="badge">'+esc(r.material||'-')+'</span></div>'+
+        '<div class="kv">'+
+          kv('一次烧温',cell(r,'temp1'),'℃')+kv('二次烧温',cell(r,'temp2'),'℃')+kv('白度',cell(r,'white'),'%')+
+          kv('吸水',cell(r,'absorb'),'%')+kv('收缩',cell(r,'shrink'),'%')+kv('坯强',cell(r,'strength'),'MPa')+
+        '</div>'+
+        '<div class="foot"><button class="btn sm ghost" onclick="detail(\''+r.id+'\')">查看全部字段</button>'+
+        (np?'<button class="btn sm primary" onclick="clearPending(\''+r.id+'\')">标记已核对</button><button class="btn sm" onclick="editRecord(\''+r.id+'\')">补录</button>':'')+'</div>'+
+      '</div>';
+    }).join('');
+  }
+}
+function kv(l,v,u){ return '<div><span>'+l+'</span><b>'+v+(v.indexOf('—')>=0||v.indexOf('待人工')>=0?'':' '+(u||''))+'</b></div>'; }
+
+function detail(id){
+  var r=null; DB.forEach(function(x){ if(x.id===id) r=x; });
+  if(!r) return;
+  var dl=FIELDS.slice(3).map(function(f){
+    return '<dt>'+esc(f.t)+(f.u?'（'+f.u+'）':'')+'</dt><dd>'+cell(r,f.k)+'</dd>';
+  }).join('');
+  var body='<div class="detail"><dl>'+
+    '<dt>记录 ID</dt><dd>'+esc(r.id)+'</dd>'+
+    '<dt>录入日期</dt><dd>'+esc(r.createdAt)+'</dd>'+
+    '<dt>产品编号</dt><dd>'+esc(r.productNo)+'</dd>'+
+    '<dt>烧成方案</dt><dd>'+esc(r.process||'-')+'</dd>'+
+    '<dt>原料类型</dt><dd>'+esc(r.material||'-')+'</dd>'+ dl +'</dl>'+
+    ((r.photos&&r.photos.length)?'<div class="photos" style="margin-top:12px">'+r.photos.map(function(p){return '<div class="ph"><img src="'+p+'" onclick="viewImg(this.src)"></div>';}).join('')+'</div><div class="hint">点击照片可放大核对原始手写记录。</div>':'')+
+    '<div class="logs"><b>修改日志（可追溯）</b>'+(r.logs||[]).map(function(l){return '<div>'+esc(l.t)+' · '+esc(l.a)+'</div>';}).join('')+'</div>'+
+    '<div class="actions"><button class="btn ghost" onclick="editRecord(\''+r.id+'\')">修改这条记录</button>'+
+    ((r.pending||[]).length?'<button class="btn primary" onclick="clearPending(\''+r.id+'\');closeModal()">标记已核对（空白即无此项）</button>':'')+
+    '<button class="btn danger" onclick="delRecord(\''+r.id+'\')">删除</button></div></div>';
+  modal({title:'记录详情 '+r.id, msg:'', body:body, ok:'关闭', onlyOk:true});
+}
+
+/* ---------- 导出 ---------- */
+function rows(useFilter){
+  var rs = useFilter ? filtered() : DB.slice().sort(function(a,b){ return (a.createdAt+a.id)<(b.createdAt+b.id)?-1:1; });
+  var head=FIELDS.slice(0,3).map(function(f){return f.t;}).concat(['烧成方案','原料类型']).concat(FIELDS.slice(3).map(function(f){return f.t+(f.u?'('+f.u+')':'');}));
+  var body=rs.map(function(r){
+    var a=[r.id,r.createdAt,r.productNo,r.process||'',r.material||''];
+    FIELDS.slice(3).forEach(function(f){
+      if((r.pending||[]).indexOf(f.k)>=0) a.push('待人工核对');
+      else a.push(r[f.k]==null?'':r[f.k]);
+    });
+    return a;
+  });
+  return {head:head,body:body,n:rs.length};
+}
+function dl(content,name,type){
+  var blob=new Blob([content],{type:type});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); document.body.removeChild(a); },400);
+}
+function exportCSV(useFilter){
+  var d=rows(useFilter);
+  if(!d.n){ toast('没有可导出的记录'); return; }
+  var q=function(v){ v=String(v==null?'':v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  var csv=[d.head.map(q).join(',')].concat(d.body.map(function(r){return r.map(q).join(',');})).join('\r\n');
+  dl('\ufeff'+csv,'陶瓷实验数据_'+(useFilter?'筛选_':'全部_')+todayStr()+'.csv','text/csv;charset=utf-8');
+  toast('已导出 '+d.n+' 条为 CSV，Excel 可直接打开');
+}
+function exportXLS(){
+  var d=rows(false);
+  if(!d.n){ toast('没有可导出的记录'); return; }
+  var h='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>'+
+    '<table border="1" cellspacing="0"><thead><tr>'+d.head.map(function(t){return '<th style="background:#e6f2f0;font-weight:bold">'+esc(t)+'</th>';}).join('')+'</tr></thead><tbody>'+
+    d.body.map(function(r){return '<tr>'+r.map(function(v){return '<td>'+esc(v)+'</td>';}).join('')+'</tr>';}).join('')+
+    '</tbody></table></body></html>';
+  dl('\ufeff'+h,'陶瓷实验数据_'+todayStr()+'.xls','application/vnd.ms-excel;charset=utf-8');
+  toast('已导出 '+d.n+' 条为 .xls');
+}
+function copyText(txt){
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(function(){toast('已复制到剪贴板');},function(){fallbackCopy(txt);});
+  } else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+  var ta=document.createElement('textarea');
+  ta.value=txt; ta.style.position='fixed'; ta.style.top='-1000px';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try{ document.execCommand('copy'); toast('已复制到剪贴板'); }catch(e){ toast('复制失败，请手动选择文本'); }
+  document.body.removeChild(ta);
+}
+function copyTSV(){
+  var d=rows(true);
+  if(!d.n){ toast('当前筛选下没有记录'); return; }
+  var t=[d.head.join('\t')].concat(d.body.map(function(r){return r.join('\t');})).join('\n');
+  copyText(t);
+}
+function exportJSON(){
+  var pack={app:'ceramic-lab',ver:1,exportedAt:new Date().toISOString(),materials:MATERIALS,records:DB};
+  dl(JSON.stringify(pack),'陶瓷数据完整备份_'+todayStr()+'.json','application/json');
+  toast('已导出完整备份（'+DB.length+' 条，含照片）');
+}
+function importJSON(inp){
+  var f=inp.files&&inp.files[0]; inp.value='';
+  if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(e){
+    var pack;
+    try{ pack=JSON.parse(e.target.result); }catch(err){ toast('文件不是有效的 JSON 备份'); return; }
+    var recs = Array.isArray(pack) ? pack : (pack.records||[]);
+    if(!recs.length){ toast('备份里没有记录'); return; }
+    if(pack.materials) pack.materials.forEach(function(m){ if(MATERIALS.indexOf(m)<0) MATERIALS.push(m); });
+    var have={}; DB.forEach(function(r){have[r.id]=1;});
+    var dup=recs.filter(function(r){return have[r.id];}).length;
+    var neo=recs.length-dup;
+    modal({
+      title:'导入 '+recs.length+' 条记录',
+      msg:'其中 <b>'+neo+' 条为新记录</b>，<b>'+dup+' 条 ID 已存在</b>。<br><br>默认只追加新记录，已存在的历史数据保持原样不被覆盖。',
+      ok:'追加新记录（推荐）', cancel:'取消',
+      body: dup? '<label style="display:flex;gap:8px;align-items:center;font-size:13.5px;color:#3d5b58;margin-bottom:12px"><input type="checkbox" id="ovw" style="width:18px;height:18px"> 同时用备份覆盖这 '+dup+' 条同 ID 的记录（会改动历史数据）</label>' : '',
+      onOk:function(){
+        var ovw = $('ovw') && $('ovw').checked;
+        var added=0,over=0;
+        recs.forEach(function(r){
+          if(!r||!r.id) return;
+          if(!r.pending) r.pending=[];
+          if(!r.logs) r.logs=[{t:todayStr(),a:'由备份导入'}];
+          if(have[r.id]){
+            if(ovw){ for(var i=0;i<DB.length;i++) if(DB[i].id===r.id){ r.logs=(DB[i].logs||[]).concat([{t:todayStr(),a:'被导入的备份覆盖'}]); DB[i]=r; over++; } }
+          }else{ DB.push(r); added++; }
+        });
+        if(save()){ toast('导入完成：新增 '+added+' 条'+(over?'，覆盖 '+over+' 条':'')); renderAll(); fillMaterialSelects(); go('table'); }
+      }
+    });
+  };
+  rd.readAsText(f);
+}
+
+/* ---------- 维护 ---------- */
+function clearSeed(){
+  var n=DB.filter(function(r){return r.seed;}).length;
+  if(!n){ toast('没有示例数据了'); return; }
+  modal({title:'清空 '+n+' 条示例数据？',msg:'只删除系统预置的演示记录，你自己录入的数据不受影响。',ok:'确认清空',danger:true,
+    onOk:function(){ DB=DB.filter(function(r){return !r.seed;}); if(save()){ toast('示例数据已清空'); renderAll(); } }});
+}
+function clearAll(){
+  modal({title:'清空全部数据？',danger:true,
+    msg:'将删除全部 <b>'+DB.length+'</b> 条记录（含照片凭证），<b>此操作不可撤销</b>。<br><br>强烈建议先导出 JSON 备份。',
+    ok:'我已备份，确认清空',cancel:'先去备份',
+    onOk:function(){
+      modal({title:'再次确认',danger:true,msg:'最后一次确认：确定要清空全部 '+DB.length+' 条历史记录吗？',ok:'确认清空',
+        onOk:function(){ DB=[]; localStorage.removeItem(KEY); localStorage.setItem(KEYS,'1'); toast('已清空全部数据'); renderAll(); }});
+      return false;
+    }});
+}
+function renderStorage(){
+  var s=0; try{ s=(localStorage.getItem(KEY)||'').length; }catch(e){}
+  var kb=(s/1024).toFixed(0);
+  var np=0; DB.forEach(function(r){ np+=(r.photos||[]).length; });
+  $('storageInfo').innerHTML='当前共 <b>'+DB.length+'</b> 条记录、<b>'+np+'</b> 张照片凭证，占用本机存储约 <b>'+kb+' KB</b>（浏览器上限约 5MB ≈ 5120KB）。'+
+    '数据只存在这台设备的浏览器里，换设备或清理缓存前请务必导出 JSON 备份。';
+}
+
+/* ---------- init ---------- */
+function renderAll(){ renderToday(); renderTable(); renderStorage(); }
+(function init(){
+  load(); seed(); load();
+  loadOCR(); renderOCRStatus();
+  fillMaterialSelects();
+  $('f_createdAt').value=todayStr();
+  renderPhotos();
+  renderAll();
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
+})();
+</script>
+</body>
+</html>

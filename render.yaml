@@ -1,0 +1,28 @@
+# Render Blueprint —— 陶瓷工艺实验数据台「公网 OCR 代理 + 工作台」一体部署
+#
+# 用法（极简）：
+#   1. 把本文件、server.js、package.json、index.html（工作台改名而来）一起推到 GitHub 仓库根目录
+#   2. 打开 https://dashboard.render.com/blueprints  → New Blueprint Instance
+#   3. 连你的仓库 → 一路 Create → 在环境变量处填入百度 Key/Secret → 等 1 分钟部署完成
+#   4. 拿到的 https 地址即工作台地址，也是 OCR 代理地址（同源，无 CORS 问题）
+#
+# 说明：
+#   - 免费版 plan:free，15 分钟无访问会休眠，首次请求需等 ~10-30 秒唤醒（属正常）
+#   - region 免费档仅部分可用，默认 oregon；如需离国内更近可改 singapore（若免费档支持）
+#   - envVars 用 sync:false 表示部署时手动填写，密钥不会进仓库、不会进镜像层
+
+services:
+  - type: web
+    name: ceramic-ocr-proxy
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: "echo skip-build"
+    startCommand: "node server.js"
+    healthCheckPath: "/"
+    envVars:
+      - key: BAIDU_OCR_KEY
+        sync: false
+      - key: BAIDU_OCR_SECRET
+        sync: false

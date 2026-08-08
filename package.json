@@ -1,0 +1,12 @@
+{
+  "name": "ceramic-ocr-proxy",
+  "version": "1.0.0",
+  "description": "陶瓷工艺实验数据台 公网 OCR 代理（零依赖 Node，兼容本地代理请求协议）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}
